@@ -102,12 +102,10 @@
             </div>
             <div class="form-group">
               <label>Unidades/Kg</label>
-              <input 
-                v-model="newProduct.unidades" 
-                type="text" 
-                placeholder="Ej: 50 unidades" 
-                required
-              />
+              <select v-model="newProduct.unidades" required>
+                <option value="u">Unidades</option>
+                <option value="kg">Kilogramos</option>
+              </select>
             </div>
           </div>
           
@@ -122,7 +120,12 @@
           </div>
           
           <div v-if="apiError" class="api-error" style="margin-top: 1rem; color: #ef4444; background: rgba(239, 68, 68, 0.1); padding: 0.5rem; border-radius: 4px; font-size: 0.8rem;">
-            {{ apiError }}
+            <div v-if="typeof apiError === 'string'">{{ apiError }}</div>
+            <ul v-else style="padding-left: 1rem; margin: 0;">
+              <li v-for="(val, key) in apiError" :key="key">
+                <strong>{{ key }}:</strong> {{ Array.isArray(val) ? val.join(', ') : val }}
+              </li>
+            </ul>
           </div>
           
           <div class="modal-actions" style="display: flex; gap: 1rem; margin-top: 2rem;">
@@ -152,7 +155,7 @@ const newProduct = ref({
   nombre: '',
   categoria: '',
   price_input: '',
-  unidades: '',
+  unidades: 'u',
   descripcion: '',
   disponible: true
 });
@@ -228,11 +231,11 @@ const createProduct = async () => {
     showModal.value = false;
     // Reset form
     newProduct.value = {
-      nombre: '', categoria: '', price_input: '', unidades: '', descripcion: '', disponible: true
+      nombre: '', categoria: '', price_input: '', unidades: 'u', descripcion: '', disponible: true
     };
     fetchData();
   } catch (err) {
-    apiError.value = err.response?.data?.message || 'Error al crear el producto. Revisa los datos.';
+    apiError.value = err.response?.data || 'Error al crear el producto. Revisa los datos.';
     console.error(err);
   } finally {
     loading.value = false;
